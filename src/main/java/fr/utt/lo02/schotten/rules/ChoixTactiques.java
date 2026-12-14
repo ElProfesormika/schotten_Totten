@@ -10,9 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Choisit, pour les troupes d'élite d'une formation, la déclaration qui
- * maximise la combinaison. Une déclaration plus faible ne peut pas réussir
- * une revendication que la plus forte échoue.
+ * Essaie les choix de couleur et de valeur des troupes d'élite pour retenir
+ * la meilleure combinaison possible.
  */
 public final class ChoixTactiques {
 

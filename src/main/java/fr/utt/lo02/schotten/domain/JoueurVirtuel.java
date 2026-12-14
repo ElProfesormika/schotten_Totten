@@ -5,8 +5,7 @@ import fr.utt.lo02.schotten.strategy.StrategieJeu;
 import java.util.Objects;
 
 /**
- * Joueur dont le choix est délégué à une {@link StrategieJeu}.
- * Les algorithmes ne sont pas écrits dans cette classe.
+ * Demande à sa {@link StrategieJeu} de choisir le prochain coup.
  */
 public class JoueurVirtuel extends Joueur {
 

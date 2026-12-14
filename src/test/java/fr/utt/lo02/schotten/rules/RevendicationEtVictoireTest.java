@@ -156,7 +156,7 @@ class RevendicationEtVictoireTest {
                 .construire();
         assertTrue(partie.executerAction(Action.revendiquer(6, List.of())).appliquee());
         assertTrue(partie.estTerminee());
-        assertTrue(partie.getVerificateurVictoire().possedeTroisAdjacentes(partie, partie.getVainqueur()));
+        assertTrue(partie.getArbitre().possedeTroisAdjacentes(partie, partie.getVainqueur()));
     }
 
     @Test
@@ -170,7 +170,7 @@ class RevendicationEtVictoireTest {
                 .construire();
         assertTrue(partie.executerAction(Action.revendiquer(7, List.of())).appliquee());
         assertFalse(partie.estTerminee());
-        assertEquals(4, partie.getVerificateurVictoire().nombreBornes(partie.getBornes(), partie.getJoueurs().get(0)));
+        assertEquals(4, partie.getArbitre().nombreBornes(partie.getBornes(), partie.getJoueurs().get(0)));
     }
 
     @Test

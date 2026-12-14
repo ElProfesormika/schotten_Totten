@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Fabrique simple des cartes du paquet. Chaque appel renvoie de nouvelles
- * instances, afin que deux parties ne partagent pas les mêmes objets.
+ * Crée les cartes du paquet. Chaque appel crée de nouveaux objets,
+ * pour que chaque partie ait ses propres cartes.
  */
 public final class CatalogueCartes {
 

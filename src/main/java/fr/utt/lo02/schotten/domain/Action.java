@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Intention immuable. Les champs inutiles au type restent vides.
- * La cohérence minimale est vérifiée ici ; la légalité de jeu l'est par les règles.
+ * Décrit le coup que le joueur souhaite faire. Seules les données utiles
+ * à ce coup sont renseignées. Les règles vérifient ensuite si le coup est permis.
  */
 public final class Action {
 

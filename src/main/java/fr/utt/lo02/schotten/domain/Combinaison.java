@@ -5,8 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Classement calculé d'une formation. La comparaison s'arrête au type puis à
- * la somme : l'ordre de complétion est appliqué par l'arbitre, pas ici.
+ * Compare les formations selon leur type puis la somme de leurs cartes.
+ * Si les deux critères sont égaux, l'arbitre regarde qui a terminé en premier.
  */
 public final class Combinaison implements Comparable<Combinaison> {
 

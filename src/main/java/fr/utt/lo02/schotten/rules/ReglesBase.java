@@ -13,7 +13,6 @@ import fr.utt.lo02.schotten.domain.MotifRefus;
 import fr.utt.lo02.schotten.domain.Partie;
 import fr.utt.lo02.schotten.domain.PhaseTour;
 import fr.utt.lo02.schotten.domain.ResultatValidation;
-import fr.utt.lo02.schotten.domain.TypeAction;
 import fr.utt.lo02.schotten.domain.TypePioche;
 
 /**

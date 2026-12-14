@@ -8,7 +8,6 @@ import fr.utt.lo02.schotten.domain.CarteExtension;
 import fr.utt.lo02.schotten.domain.CarteTactique;
 import fr.utt.lo02.schotten.domain.Joueur;
 import fr.utt.lo02.schotten.domain.Partie;
-import fr.utt.lo02.schotten.domain.PhaseTour;
 import fr.utt.lo02.schotten.domain.TypePioche;
 
 import java.util.ArrayList;
@@ -16,8 +15,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Énumère des actions légales et déterministes. Les revendications proposées
- * sont celles que l'arbitre accepterait.
+ * Liste les actions possibles dans un ordre fixe. Une revendication figure
+ * dans la liste si l'arbitre l'accepte.
  */
 public final class GenerateurActions {
 

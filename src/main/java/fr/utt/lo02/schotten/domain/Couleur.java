@@ -3,10 +3,9 @@ package fr.utt.lo02.schotten.domain;
 /**
  * Couleurs des cartes Clan.
  *
- * <p>Le livret impose six couleurs. Les exemples citent rouge, bleu, vert et
- * mauve. Jaune et orange ne sont pas nommées dans l'annexe : ce sont les deux
- * couleurs complémentaires retenues pour constituer le paquet de 54 cartes.
- * Seule l'identité de couleur compte pour les combinaisons, pas le libellé.
+ * <p>Le livret prévoit six couleurs et en cite quatre dans ses exemples : rouge,
+ * bleu, vert et mauve. Jaune et orange complètent le paquet de 54 cartes.
+ * Pour comparer deux couleurs, le moteur utilise leur valeur dans cette énumération.
  */
 public enum Couleur {
     ROUGE,

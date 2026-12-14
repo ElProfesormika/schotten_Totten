@@ -5,7 +5,7 @@ import fr.utt.lo02.schotten.domain.JoueurVirtuel;
 import fr.utt.lo02.schotten.domain.Partie;
 
 /**
- * Choix d'une action candidate. Le moteur reste seul juge de sa légalité.
+ * Propose le prochain coup du joueur virtuel. Le moteur vérifie ensuite ce coup.
  */
 public interface StrategieJeu {
 

@@ -134,7 +134,14 @@ src/test/java/   tests JUnit 5
 
 Le domaine ne lit pas le clavier et n'écrit pas sur la console. Une action illégale ne modifie pas la partie : `executerAction` renvoie un `ResultatAction`. Si la stratégie d'un ordinateur propose un coup illégal, `StrategieRepli` le remplace.
 
-`Partie` orchestre le tour. Les phases sont `JOUER`, `REVENDIQUER`, `PIOCHER`, `DEFAUSSER_CHASSEUR` et `TERMINEE`. `TypeAction.PIOCHER` n'est pas sur le diagramme UML : le livret impose le choix de pioche quand les deux paquets ont encore des cartes.
+Le [diagramme UML](<diagramUML(4).png>) donne les rôles principaux du moteur.
+
+- `Partie` orchestre les tours et les manches. Elle demande à `ReglesPartie` de vérifier le coup, puis délègue son application à `ActionsPartie`. `Arbitre` vérifie les revendications et les conditions de victoire. `CarteTactique` applique les effets des ruses après validation du coup.
+- `JoueurVirtuel` utilise une `StrategieJeu`. L'attaque et la défense partagent la sélection des actions légales dans `SelectionStrategique`. Chaque stratégie fixe sa préférence de pioche et sa manière de noter les poses.
+- `GestionnaireSauvegarde` est le singleton chargé des fichiers. `FormatSauvegarde` convertit l'état de la partie vers et depuis le format JSON version 1.
+- `MenuConsole` pilote les menus. `FabriquePartieConsole` crée la partie et ses joueurs. `CommandesConsole` traduit les commandes textuelles en actions du moteur.
+
+Les phases sont `JOUER`, `REVENDIQUER`, `PIOCHER`, `DEFAUSSER_CHASSEUR` et `TERMINEE`. Le code ajoute l'action `TypeAction.PIOCHER` au modèle UML pour respecter le choix de pioche prévu par le livret.
 
 ## Hors périmètre
 

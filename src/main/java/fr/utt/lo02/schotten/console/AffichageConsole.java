@@ -8,11 +8,12 @@ import fr.utt.lo02.schotten.domain.Joueur;
 import fr.utt.lo02.schotten.domain.Partie;
 import fr.utt.lo02.schotten.domain.PhaseTour;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Texte du plateau. Aucune règle n'est décidée ici.
+ * Prépare le texte du plateau et des messages de la console.
  */
 public final class AffichageConsole {
 
@@ -25,7 +26,7 @@ public final class AffichageConsole {
                 .append(" (").append(libellePhase(partie.getPhase())).append(")\n");
         for (Joueur joueur : partie.getJoueurs()) {
             texte.append(joueur.getNom()).append(" : ")
-                    .append(partie.getVerificateurVictoire().nombreBornes(partie.getBornes(), joueur))
+                    .append(partie.getArbitre().nombreBornes(partie.getBornes(), joueur))
                     .append(" borne(s), ").append(joueur.getScore()).append(" point(s)");
             if (joueur.estVirtuel()) {
                 texte.append(" [").append(Partie.nomStrategie(joueur)).append(']');
@@ -146,5 +147,13 @@ public final class AffichageConsole {
             case DEFAUSSER_CHASSEUR -> "reposer deux cartes";
             case TERMINEE -> "terminée";
         };
+    }
+
+    static List<String> libellesBornes(List<Integer> bornes) {
+        List<String> libelles = new ArrayList<>();
+        for (int borne : bornes) {
+            libelles.add("Borne " + borne);
+        }
+        return libelles;
     }
 }

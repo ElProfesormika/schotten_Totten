@@ -14,8 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Traduit une formation en valeurs comparables, à partir des déclarations
- * faites au moment de la revendication.
+ * Donne à chaque troupe d'élite la couleur et la valeur choisies lors de la revendication.
  */
 final class ResolutionCartes {
 

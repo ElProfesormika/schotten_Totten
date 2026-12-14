@@ -11,12 +11,11 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Calcule le classement d'une formation. Ne modifie pas la partie et
- * n'attribue aucune borne.
+ * Calcule la force d'une formation à partir de ses cartes.
  *
  * <p>Départage du livret : à type égal, la somme la plus élevée l'emporte.
- * L'égalité parfaite (même type et même somme) vaut zéro ; l'arbitre applique
- * ensuite l'ordre de complétion.
+ * Si le type et la somme sont identiques, la comparaison renvoie zéro.
+ * L'arbitre départage alors les joueurs selon celui qui a terminé en premier.
  */
 public final class EvaluateurCombinaison {
 
@@ -45,7 +44,7 @@ public final class EvaluateurCombinaison {
     }
 
     private Combinaison evaluerMeilleurTriplet(List<ValeurEffective> cartes) {
-        // Hypothèse isolée : voir TODO_RULES.md, section Combat de boue.
+        // Le choix de la règle pour le Combat de boue est expliqué dans TODO_RULES.md.
         Combinaison meilleure = null;
         for (int exclu = 0; exclu < cartes.size(); exclu++) {
             List<ValeurEffective> triplet = new ArrayList<>(3);

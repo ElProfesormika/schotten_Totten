@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Assemble une partie dans un état précis : sauvegarde et scénarios de test.
- * Les complétions manquantes reçoivent un ordre croissant, borne par borne.
+ * Reconstitue une partie à partir d'une sauvegarde ou prépare une situation
+ * de test. Si l'ordre de fin des formations manque, il est attribué borne par borne.
  */
 public final class ConstructeurPartie {
 

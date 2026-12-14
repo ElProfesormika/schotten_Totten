@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Lecteur et écrivain du sous-ensemble JSON utilisé par les sauvegardes.
+ * Lit et écrit les données JSON des sauvegardes.
  */
 public final class Json {
 

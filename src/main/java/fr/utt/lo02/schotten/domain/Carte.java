@@ -3,9 +3,8 @@ package fr.utt.lo02.schotten.domain;
 import java.util.Objects;
 
 /**
- * Carte jouable. L'identité est l'identifiant stable, partagé par la
- * sauvegarde et les effets. Deux instances de même identifiant représentent
- * la même carte du paquet.
+ * Chaque carte a un identifiant utilisé par les effets et la sauvegarde.
+ * Deux objets qui ont le même identifiant représentent la même carte du paquet.
  */
 public abstract class Carte {
 

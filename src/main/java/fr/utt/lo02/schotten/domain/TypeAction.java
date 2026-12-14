@@ -1,10 +1,10 @@
 package fr.utt.lo02.schotten.domain;
 
 /**
- * Intention de jeu soumise au moteur. L'action ne modifie pas la partie.
+ * Liste les coups que le joueur peut demander au moteur.
  *
- * <p>{@link #PIOCHER} n'est pas sur le diagramme UML. La variante tactique
- * impose pourtant un choix entre les deux pioches : ce type isole ce choix.
+ * <p>{@link #PIOCHER} a été ajouté après le diagramme UML pour que le joueur
+ * puisse choisir entre les deux pioches dans la variante Tactique.
  */
 public enum TypeAction {
     /** Jouer une ruse, ou une carte d'extension, depuis la main. */

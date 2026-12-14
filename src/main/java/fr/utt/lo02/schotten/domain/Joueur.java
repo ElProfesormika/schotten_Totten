@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Participant. Ne décide pas de la légalité d'une action.
+ * Conserve la main et le score d'un joueur, humain ou virtuel.
  */
 public abstract class Joueur {
 

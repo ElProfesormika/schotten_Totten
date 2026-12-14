@@ -1,7 +1,7 @@
 package fr.utt.lo02.schotten.domain;
 
 /**
- * Carte ramenée à une couleur et une force, après résolution des troupes d'élite.
+ * Couleur et force utilisées pour évaluer une carte dans une formation.
  */
 public record ValeurEffective(Couleur couleur, int valeur) {
 

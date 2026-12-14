@@ -9,8 +9,8 @@ import java.util.Optional;
 import java.util.Random;
 
 /**
- * Pile face cachée. Le sommet est pioché en premier. Un générateur injecté
- * rend le mélange reproductible.
+ * On pioche la première carte de cette pile. Le générateur aléatoire fourni
+ * permet de reproduire un mélange dans les tests.
  */
 public final class Pioche {
 

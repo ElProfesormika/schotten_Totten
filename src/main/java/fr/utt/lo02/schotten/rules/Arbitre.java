@@ -5,6 +5,7 @@ import fr.utt.lo02.schotten.domain.Carte;
 import fr.utt.lo02.schotten.domain.CarteTactique;
 import fr.utt.lo02.schotten.domain.ChoixValeur;
 import fr.utt.lo02.schotten.domain.Combinaison;
+import fr.utt.lo02.schotten.domain.ConfigurationPartie;
 import fr.utt.lo02.schotten.domain.ContexteEvaluation;
 import fr.utt.lo02.schotten.domain.Formation;
 import fr.utt.lo02.schotten.domain.Joueur;
@@ -15,16 +16,16 @@ import fr.utt.lo02.schotten.domain.ValeurEffective;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
- * Décide si une revendication est gagnée. Ne modifie pas la partie.
+ * Vérifie les revendications et les conditions de victoire d’une manche.
  *
- * <p>Deux formations complètes sont comparées. Si l'adversaire n'a pas fini,
- * la revendication n'est acceptée que s'il ne peut plus battre la combinaison,
- * quelles que soient les cartes encore hors plateau. Une égalité n'est pas
- * une défaite du demandeur lorsque celui-ci a complété le premier : le livret
- * donne alors la borne à ce joueur. Le demandeur qui termine second et qui
- * est seulement à égalité est refusé, sans transférer la borne.
+ * <p>Si les deux formations sont complètes, l'arbitre les compare. À égalité,
+ * le joueur qui a terminé sa formation en premier a l'avantage. Si la
+ * revendication est refusée, la borne reste disponible.
+ * Si la formation adverse est incomplète, le demandeur peut gagner la borne
+ * lorsque les cartes encore disponibles ne permettent plus de le battre.
  */
 public final class Arbitre {
 
@@ -33,9 +34,7 @@ public final class Arbitre {
     private final ReglesPartie regles;
 
     public Arbitre(ReglesPartie regles) {
-        this.regles = regles;
-        this.evaluateur = new EvaluateurCombinaison();
-        this.prouveur = new ProuveurRevendication(evaluateur);
+        this(regles, new EvaluateurCombinaison());
     }
 
     public Arbitre(ReglesPartie regles, EvaluateurCombinaison evaluateur) {
@@ -136,5 +135,44 @@ public final class Arbitre {
 
     public EvaluateurCombinaison getEvaluateur() {
         return evaluateur;
+    }
+
+    public boolean aGagne(Partie partie, Joueur joueur) {
+        return possedeCinqBornes(partie, joueur) || possedeTroisAdjacentes(partie, joueur);
+    }
+
+    public boolean possedeCinqBornes(Partie partie, Joueur joueur) {
+        return nombreBornes(partie.getBornes(), joueur) >= ConfigurationPartie.BORNES_VICTOIRE_DISPERSEES;
+    }
+
+    public boolean possedeTroisAdjacentes(Partie partie, Joueur joueur) {
+        List<Borne> bornes = partie.getBornes();
+        int consecutives = 0;
+        for (Borne borne : bornes) {
+            consecutives = borne.getProprietaire() == joueur ? consecutives + 1 : 0;
+            if (consecutives == ConfigurationPartie.BORNES_VICTOIRE_ADJACENTES) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public int nombreBornes(List<Borne> bornes, Joueur joueur) {
+        int total = 0;
+        for (Borne borne : bornes) {
+            if (borne.getProprietaire() == joueur) {
+                total++;
+            }
+        }
+        return total;
+    }
+
+    public Optional<Joueur> vainqueur(Partie partie) {
+        for (Joueur joueur : partie.getJoueurs()) {
+            if (aGagne(partie, joueur)) {
+                return Optional.of(joueur);
+            }
+        }
+        return Optional.empty();
     }
 }

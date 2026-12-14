@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Cartes posées par un joueur sur une borne. Ne classe pas la combinaison.
+ * Regroupe les cartes qu'un joueur a posées sur son côté d'une borne.
  */
 public final class Formation {
 

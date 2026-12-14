@@ -1,7 +1,7 @@
 package fr.utt.lo02.schotten.domain;
 
 /**
- * Compte rendu d'une action soumise au moteur.
+ * Indique si le coup était permis et s'il a changé la partie.
  *
  * @param legale    l'action respectait la phase et les préconditions
  * @param appliquee l'état de la partie a changé

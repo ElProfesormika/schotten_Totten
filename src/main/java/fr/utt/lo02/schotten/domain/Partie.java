@@ -2,25 +2,21 @@ package fr.utt.lo02.schotten.domain;
 
 import fr.utt.lo02.schotten.exceptions.PartieTermineeException;
 import fr.utt.lo02.schotten.rules.Arbitre;
-import fr.utt.lo02.schotten.rules.GenerateurActions;
 import fr.utt.lo02.schotten.rules.ReglesBase;
 import fr.utt.lo02.schotten.rules.ReglesPartie;
 import fr.utt.lo02.schotten.rules.ReglesTactiques;
-import fr.utt.lo02.schotten.rules.VerificateurVictoire;
 import fr.utt.lo02.schotten.strategy.StrategieRepli;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
-import java.util.Set;
 
 /**
- * Orchestre une rencontre. Elle ne contient pas les algorithmes de combinaison,
- * d'arbitrage ou de stratégie, et ne lit pas le clavier.
+ * Gère les joueurs, les tours et les manches. Elle s'appuie sur les règles
+ * pour vérifier les coups et sur l'arbitre pour les revendications.
  */
 public final class Partie {
 
@@ -32,8 +28,7 @@ public final class Partie {
     private final ConfigurationPartie configuration;
     private final ReglesPartie regles;
     private final Arbitre arbitre;
-    private final VerificateurVictoire verificateur;
-    private final EffetsTactiques effets;
+    private final ActionsPartie actions = new ActionsPartie();
     private final Random random;
 
     private int indexJoueurCourant;
@@ -62,8 +57,6 @@ public final class Partie {
         this.defausse = new ArrayList<>();
         this.regles = configuration.isVarianteTactique() ? new ReglesTactiques() : new ReglesBase();
         this.arbitre = new Arbitre(regles);
-        this.verificateur = new VerificateurVictoire();
-        this.effets = new EffetsTactiques();
         this.random = random == null ? new Random() : random;
         this.etat = EtatPartie.PREPARATION;
         this.phase = PhaseTour.JOUER;
@@ -84,7 +77,7 @@ public final class Partie {
     }
 
     /**
-     * Met en place la manche courante : bornes, paquets, donne.
+     * Prépare les bornes et les pioches, puis distribue les cartes.
      * Les scores et le décompte de manches sont conservés.
      */
     public void initialiser() {
@@ -129,14 +122,7 @@ public final class Partie {
         if (!validation.valide()) {
             return ResultatAction.interdite(validation);
         }
-        ResultatAction resultat = switch (action.getType()) {
-            case PLACER_CARTE -> appliquerPose(action);
-            case JOUER_CARTE -> appliquerJouer(action);
-            case REMPLACER_CARTE -> appliquerRejetChasseur(action);
-            case REVENDIQUER_BORNE -> appliquerRevendication(action);
-            case PASSER_TOUR -> appliquerPassage();
-            case PIOCHER -> appliquerPioche(action);
-        };
+        ResultatAction resultat = actions.appliquer(this, action);
         if (resultat.appliquee()) {
             verifierInvariants();
         }
@@ -144,8 +130,8 @@ public final class Partie {
     }
 
     /**
-     * Fait jouer le joueur virtuel courant. Une proposition illégale est
-     * remplacée par un repli légal, sans application partielle.
+     * Fait jouer le joueur virtuel. Si son choix est refusé, il essaie un autre
+     * coup avec la stratégie de repli.
      */
     public ResultatAction jouerCoupVirtuel() {
         if (!(getJoueurCourant() instanceof JoueurVirtuel virtuel)) {
@@ -178,7 +164,7 @@ public final class Partie {
     }
 
     public boolean verifierVictoire() {
-        return vainqueur != null || verificateur.vainqueur(this).isPresent();
+        return vainqueur != null || arbitre.vainqueur(this).isPresent();
     }
 
     public boolean estTerminee() {
@@ -284,10 +270,6 @@ public final class Partie {
         return arbitre;
     }
 
-    public VerificateurVictoire getVerificateurVictoire() {
-        return verificateur;
-    }
-
     public boolean coteContientJoker(Joueur joueur) {
         for (Borne borne : bornes) {
             for (Carte carte : borne.getFormation(joueur).getCartes()) {
@@ -346,61 +328,10 @@ public final class Partie {
     }
 
     /**
-     * État textuel stable, utilisé pour comparer une partie et sa sauvegarde.
+     * Décrit la partie sous forme de texte pour vérifier sa reprise après chargement.
      */
     public String description() {
-        StringBuilder texte = new StringBuilder();
-        texte.append("etat=").append(etat)
-                .append(" phase=").append(phase)
-                .append(" joueur=").append(indexJoueurCourant)
-                .append(" tour=").append(tour)
-                .append(" manche=").append(mancheCourante)
-                .append(" jouee=").append(carteJoueeCeTour)
-                .append(" compteur=").append(compteurCompletion)
-                .append(" manches=").append(manchesRemportees[0]).append(',').append(manchesRemportees[1])
-                .append(" vainqueur=").append(vainqueur == null ? "-" : vainqueur.getNom())
-                .append('\n');
-        for (int i = 0; i < joueurs.size(); i++) {
-            Joueur joueur = joueurs.get(i);
-            texte.append("J").append(i).append(' ').append(joueur.getNom())
-                    .append(joueur.estVirtuel() ? " virtuel" : " humain")
-                    .append(" score=").append(joueur.getScore())
-                    .append(" tactiques=").append(joueur.getNbTactiquesJouees())
-                    .append(" strategie=").append(nomStrategie(joueur))
-                    .append(" main=");
-            for (Carte carte : joueur.getMain()) {
-                texte.append(carte.getId()).append(',');
-            }
-            texte.append('\n');
-        }
-        for (Borne borne : bornes) {
-            texte.append("B").append(borne.getPosition());
-            texte.append(" proprio=").append(borne.getProprietaire() == null ? "-" : indexDe(borne.getProprietaire()));
-            texte.append(" colin=").append(borne.getColinMaillard() == null ? "-" : borne.getColinMaillard().getId());
-            texte.append(" boue=").append(borne.getCombatDeBoue() == null ? "-" : borne.getCombatDeBoue().getId());
-            for (int i = 0; i < 2; i++) {
-                Formation formation = borne.getFormation(joueurs.get(i));
-                texte.append(" f").append(i).append('=');
-                for (Carte carte : formation.getCartes()) {
-                    texte.append(carte.getId()).append(',');
-                }
-                texte.append(" ordre=").append(formation.getOrdreCompletion());
-            }
-            texte.append('\n');
-        }
-        texte.append("clan=");
-        for (Carte carte : piocheClan.contenuDeHautEnBas()) {
-            texte.append(carte.getId()).append(',');
-        }
-        texte.append("\ntactique=");
-        for (Carte carte : piocheTactique.contenuDeHautEnBas()) {
-            texte.append(carte.getId()).append(',');
-        }
-        texte.append("\ndefausse=");
-        for (Carte carte : defausse) {
-            texte.append(carte.getId()).append(',');
-        }
-        return texte.toString();
+        return DescriptionPartie.de(this);
     }
 
     public static String nomStrategie(Joueur joueur) {
@@ -411,43 +342,7 @@ public final class Partie {
     }
 
     public void verifierInvariants() {
-        if (joueurs.size() != 2 || bornes.size() != ConfigurationPartie.NOMBRE_BORNES) {
-            throw new IllegalStateException("Effectif de joueurs ou de bornes incorrect");
-        }
-        Set<String> vus = new HashSet<>();
-        List<Carte> toutes = toutesLesCartes();
-        for (Carte carte : toutes) {
-            if (!vus.add(carte.getId())) {
-                throw new IllegalStateException("Carte dupliquée : " + carte.getId());
-            }
-        }
-        for (Borne borne : bornes) {
-            if (borne.getPosition() != bornes.indexOf(borne) + 1) {
-                throw new IllegalStateException("Positions de bornes incohérentes");
-            }
-            int capacite = regles.capaciteBorne(borne);
-            for (Joueur joueur : joueurs) {
-                if (borne.getFormation(joueur).taille() > capacite) {
-                    throw new IllegalStateException("Formation trop fournie sur la borne " + borne.getPosition());
-                }
-            }
-            if (borne.estRevendiquee() && !joueurs.contains(borne.getProprietaire())) {
-                throw new IllegalStateException("Propriétaire inconnu");
-            }
-        }
-        for (Joueur joueur : joueurs) {
-            int jokers = 0;
-            for (Borne borne : bornes) {
-                for (Carte carte : borne.getFormation(joueur).getCartes()) {
-                    if (carte instanceof CarteTactique tactique && tactique.getType() == TypeTactique.JOKER) {
-                        jokers++;
-                    }
-                }
-            }
-            if (jokers > 1) {
-                throw new IllegalStateException("Plus d'un Joker du côté de " + joueur.getNom());
-            }
-        }
+        ValidationPartie.verifier(this);
     }
 
     void definirPhase(PhaseTour phase) {
@@ -529,97 +424,17 @@ public final class Partie {
         }
     }
 
-    private ResultatAction appliquerPose(Action action) {
-        Joueur joueur = getJoueurCourant();
-        Carte carte = action.getCarte();
-        joueur.retirerCarte(carte);
-        Borne borne = getBorne(action.getPositionBorne());
-        if (carte instanceof CarteTactique tactique && tactique.estModeCombat()) {
-            borne.poserMode(tactique, joueur);
-            joueur.incrementerTactiquesJouees();
-        } else {
-            borne.ajouterCarte(joueur, carte, regles.capaciteBorne(borne));
-            if (carte instanceof CarteTactique) {
-                joueur.incrementerTactiquesJouees();
-            }
-        }
-        actualiserCompletion(borne);
-        carteJoueeCeTour = true;
-        phase = PhaseTour.REVENDIQUER;
-        return ResultatAction.succes(joueur.getNom() + " pose " + carte.libelle()
-                + " sur la borne " + borne.getPosition() + ".");
-    }
-
-    private ResultatAction appliquerJouer(Action action) {
-        if (action.getCarte() instanceof CarteExtension extension) {
-            Joueur joueur = getJoueurCourant();
-            joueur.retirerCarte(extension);
-            defausse.add(extension);
-            carteJoueeCeTour = true;
-            extension.appliquerEffet(this, action);
-            return cloturerPoseEtPiocher(extension.libelle() + " est jouée.");
-        }
-        return effets.jouer(this, action);
-    }
-
-    private ResultatAction appliquerRejetChasseur(Action action) {
-        Joueur joueur = getJoueurCourant();
-        for (Carte carte : action.getCartesAReposer()) {
-            joueur.retirerCarte(carte);
-            TypePioche type = carte instanceof CarteClan ? TypePioche.CLAN : TypePioche.TACTIQUE;
-            pioche(type).remettreDessous(carte);
-        }
-        changerJoueur();
-        return ResultatAction.succes("Deux cartes sont replacées sous leur pioche.");
-    }
-
-    private ResultatAction appliquerRevendication(Action action) {
-        Borne borne = getBorne(action.getPositionBorne());
-        ResultatRevendication decision = arbitre.verifierRevendication(
-                this, getJoueurCourant(), borne, action.getChoix());
-        if (!decision.acceptee()) {
-            return ResultatAction.refusLegal(
-                    decision.motif() == null ? MotifRefus.REVENDICATION_REFUSEE : decision.motif(),
-                    decision.raison());
-        }
-        for (ChoixValeur choix : action.getChoix()) {
-            borne.getFormation(getJoueurCourant()).enregistrerResolution(choix);
-        }
-        borne.attribuerA(getJoueurCourant());
-        if (verificateur.aGagne(this, getJoueurCourant())) {
-            return cloturerManche(getJoueurCourant(), decision.raison());
-        }
-        return ResultatAction.succes(decision.raison());
-    }
-
-    private ResultatAction appliquerPassage() {
-        if (phase == PhaseTour.JOUER) {
-            // Le livret n'ouvre la revendication qu'après une pose. Lorsqu'aucune
-            // pose n'est possible, la même fenêtre est proposée pour ne pas
-            // bloquer des bornes déjà complètes. Voir TODO_RULES.md.
-            phase = PhaseTour.REVENDIQUER;
-            return ResultatAction.succes("Aucune carte ne peut être posée. Vous pouvez revendiquer, puis passer.");
-        }
-        return cloturerPoseEtPiocher("Fin des revendications.");
-    }
-
-    private ResultatAction appliquerPioche(Action action) {
-        Carte carte = piocherVersMain(action.getTypePioche());
-        changerJoueur();
-        return ResultatAction.succes("Pioche : " + carte.libelle() + ".");
-    }
-
-    private Carte piocherVersMain(TypePioche type) {
+    Carte piocherVersMain(TypePioche type) {
         Carte carte = pioche(type).piocher()
                 .orElseThrow(() -> new IllegalStateException("Pioche vide"));
         getJoueurCourant().recevoirCarte(carte);
         return carte;
     }
 
-    private ResultatAction cloturerManche(Joueur vainqueurManche, String raison) {
+    ResultatAction cloturerManche(Joueur vainqueurManche, String raison) {
         Joueur perdant = getAdversaire(vainqueurManche);
         vainqueurManche.ajouterScore(ConfigurationPartie.POINTS_VAINQUEUR_MANCHE);
-        perdant.ajouterScore(verificateur.nombreBornes(bornes, perdant));
+        perdant.ajouterScore(arbitre.nombreBornes(bornes, perdant));
         manchesRemportees[indexDe(vainqueurManche)]++;
         String message = raison + " " + vainqueurManche.getNom() + " remporte la manche "
                 + mancheCourante + " (" + vainqueurManche.getScore() + " points, "
@@ -635,7 +450,7 @@ public final class Partie {
         return ResultatAction.succes(message + " Manche " + mancheCourante + ".");
     }
 
-    private void changerJoueur() {
+    void changerJoueur() {
         if (etat == EtatPartie.TERMINEE) {
             throw new PartieTermineeException("La partie est terminée");
         }
@@ -643,28 +458,6 @@ public final class Partie {
         phase = PhaseTour.JOUER;
         carteJoueeCeTour = false;
         tour++;
-    }
-
-    private List<Carte> toutesLesCartes() {
-        List<Carte> toutes = new ArrayList<>();
-        for (Joueur joueur : joueurs) {
-            toutes.addAll(joueur.getMain());
-        }
-        for (Borne borne : bornes) {
-            for (Joueur joueur : joueurs) {
-                toutes.addAll(borne.getFormation(joueur).getCartes());
-            }
-            if (borne.getColinMaillard() != null) {
-                toutes.add(borne.getColinMaillard());
-            }
-            if (borne.getCombatDeBoue() != null) {
-                toutes.add(borne.getCombatDeBoue());
-            }
-        }
-        toutes.addAll(piocheClan.contenuDeHautEnBas());
-        toutes.addAll(piocheTactique.contenuDeHautEnBas());
-        toutes.addAll(defausse);
-        return toutes;
     }
 
     /**

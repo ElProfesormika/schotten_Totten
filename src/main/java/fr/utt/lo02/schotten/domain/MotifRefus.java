@@ -1,7 +1,8 @@
 package fr.utt.lo02.schotten.domain;
 
 /**
- * Raison structurée d'un refus. Le texte affiché au joueur est séparé du motif.
+ * Identifie pourquoi une action a été refusée. Le résultat contient aussi
+ * le message destiné au joueur.
  */
 public enum MotifRefus {
     PARTIE_TERMINEE,

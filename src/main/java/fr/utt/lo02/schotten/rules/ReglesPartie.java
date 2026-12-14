@@ -7,8 +7,8 @@ import fr.utt.lo02.schotten.domain.Partie;
 import fr.utt.lo02.schotten.domain.ResultatValidation;
 
 /**
- * Règles appliquées à une partie. La validation précède toute mutation.
- * « Demander à revendiquer » n'est pas « gagner la borne ».
+ * Vérifie si une action est permise avant que la partie l'applique.
+ * Pour une revendication, l'arbitre décide ensuite si la borne est gagnée.
  */
 public interface ReglesPartie {
 

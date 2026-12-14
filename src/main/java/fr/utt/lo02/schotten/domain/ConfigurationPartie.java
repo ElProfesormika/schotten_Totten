@@ -5,9 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Options choisies avant la première donne. La variante Experts n'existe pas
- * ici : le sujet l'exclut, et le livret la décrit comme une revendication
- * en début de tour, qui n'est donc pas proposée.
+ * Conserve les options choisies au début de la partie. Le sujet exclut
+ * la variante Experts, où les bornes se revendiquent en début de tour.
  */
 public final class ConfigurationPartie {
 

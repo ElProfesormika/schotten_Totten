@@ -7,8 +7,7 @@ import fr.utt.lo02.schotten.domain.TypeAction;
 import fr.utt.lo02.schotten.rules.GenerateurActions;
 
 /**
- * Premier coup légal dans un ordre stable. Sert de filet lorsque la stratégie
- * courante propose une action refusée.
+ * Prend le premier coup valide quand la stratégie du joueur propose un coup refusé.
  */
 public final class StrategieRepli implements StrategieJeu {
 
