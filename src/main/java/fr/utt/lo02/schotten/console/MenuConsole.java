@@ -8,6 +8,7 @@ import fr.utt.lo02.schotten.domain.CarteTactique;
 import fr.utt.lo02.schotten.domain.ChoixValeur;
 import fr.utt.lo02.schotten.domain.ConfigurationPartie;
 import fr.utt.lo02.schotten.domain.Couleur;
+import fr.utt.lo02.schotten.domain.Formation;
 import fr.utt.lo02.schotten.domain.Joueur;
 import fr.utt.lo02.schotten.domain.JoueurHumain;
 import fr.utt.lo02.schotten.domain.JoueurVirtuel;
@@ -31,9 +32,7 @@ import java.util.NoSuchElementException;
 import java.util.Random;
 import java.util.Scanner;
 
-/**
- * Adaptation clavier / texte. Les règles restent dans le moteur.
- */
+// Adaptation clavier / texte. Les règles restent dans le moteur.
 public final class MenuConsole {
 
     private final Scanner scanner;
@@ -57,16 +56,14 @@ public final class MenuConsole {
                     continue;
                 }
                 if (partie.estTerminee()) {
+                    ecrire("");
                     ecrire(affichage.plateau(partie));
                     annoncerFinDePartie();
                     partie = null;
                     continue;
                 }
                 if (partie.getJoueurCourant().estVirtuel()) {
-                    BilanAvantCoup avant = bilanAvantCoup();
-                    ResultatAction resultat = partie.jouerCoupVirtuel();
-                    ecrire(resultat.message());
-                    annoncerFinDeManche(avant);
+                    jouerTourVirtuel();
                     continue;
                 }
                 ecrire(affichage.plateau(partie));
@@ -84,9 +81,6 @@ public final class MenuConsole {
         return partie;
     }
 
-    /**
-     * @return {@code false} si l'utilisateur quitte le programme
-     */
     public boolean traiter(String ligne) {
         if (ligne == null) {
             return false;
@@ -189,9 +183,6 @@ public final class MenuConsole {
         }
     }
 
-    /**
-     * @return {@code false} si l'utilisateur quitte le programme
-     */
     private boolean tourHumain() {
         while (true) {
             List<String> libelles = new ArrayList<>();
@@ -243,16 +234,15 @@ public final class MenuConsole {
     }
 
     private void remplirMenuTour(List<String> libelles, List<String> codes) {
-        Joueur joueur = partie.getJoueurCourant();
         switch (partie.getPhase()) {
             case JOUER -> {
                 if (!cartesPosables().isEmpty()) {
                     ajouter(libelles, codes, "Poser une carte", "poser");
                 }
-                if (aUneRuse(joueur)) {
+                if (aUneRuse()) {
                     ajouter(libelles, codes, "Jouer une ruse", "ruse");
                 }
-                if (aUneExtension(joueur)) {
+                if (aUneExtension()) {
                     ajouter(libelles, codes, "Jouer une extension", "extension");
                 }
                 if (passageLegal()) {
@@ -260,9 +250,7 @@ public final class MenuConsole {
                 }
             }
             case REVENDIQUER -> {
-                if (!bornesRevendicables().isEmpty()) {
-                    ajouter(libelles, codes, "Revendiquer une borne", "revendiquer");
-                }
+                ajouter(libelles, codes, "Revendiquer une borne", "revendiquer");
                 ajouter(libelles, codes, "Passer", "passer");
             }
             case PIOCHER -> ajouter(libelles, codes, "Piocher", "piocher");
@@ -468,16 +456,25 @@ public final class MenuConsole {
     }
 
     private boolean dialogueRevendiquer() {
-        List<Integer> bornes = bornesRevendicables();
+        List<Integer> bornes = bornesNonRevendiquees();
         if (bornes.isEmpty()) {
-            ecrire("Aucune borne ne peut être revendiquée.");
+            ecrire("Toutes les bornes sont déjà revendiquées.");
             return false;
         }
-        int index = choisirAvecRetour("Quelle borne ?", libellesBornes(bornes));
+        int index = choisirAvecRetour("Quelle borne revendiquer ?", libellesRevendication(bornes));
         if (index < 0) {
             return false;
         }
         int position = bornes.get(index);
+        Joueur joueur = partie.getJoueurCourant();
+        Borne borne = partie.getBorne(position);
+        int capacite = partie.getRegles().capaciteBorne(borne);
+        int taille = borne.getFormation(joueur).taille();
+        if (taille < capacite) {
+            ecrire("La borne " + position + " ne peut pas encore être revendiquée : "
+                    + taille + " carte(s) sur " + capacite + ". La formation doit être complète.");
+            return false;
+        }
         jouer(Action.revendiquer(position, declarations(position)));
         return true;
     }
@@ -583,9 +580,7 @@ public final class MenuConsole {
         sauvegarder(new String[] {"sauvegarder", nom});
     }
 
-    /**
-     * Démarre une partie. La variante Experts n'est pas proposée.
-     */
+    // Démarre une partie. La variante Experts n'est pas proposée.
     public void demarrer(String nom1, String type1, String nom2, String type2,
                          boolean tactique, boolean extensions, int manches, Random random) {
         if (extensions) {
@@ -633,6 +628,56 @@ public final class MenuConsole {
         ResultatAction resultat = partie.executerAction(action);
         ecrire(resultat.message());
         annoncerFinDeManche(avant);
+    }
+
+    private void jouerTourVirtuel() {
+        Joueur joueur = partie.getJoueurCourant();
+        int tour = partie.getTour();
+        BilanAvantCoup avant = bilanAvantCoup();
+        List<String> lignes = new ArrayList<>();
+        int garde = 0;
+        while (garde++ < 12 && !partie.estTerminee() && partie.getJoueurCourant() == joueur) {
+            ResultatAction resultat = partie.jouerCoupVirtuel();
+            String ligne = ligneUtile(resultat.message());
+            if (!ligne.isBlank()) {
+                lignes.add(ligne);
+            }
+            if (partie.estTerminee() || partie.getJoueurCourant() != joueur || manchesOntChange(avant)) {
+                break;
+            }
+        }
+        ecrire(blocTour(tour, joueur.getNom(), lignes));
+        annoncerFinDeManche(avant);
+    }
+
+    private static String blocTour(int tour, String nom, List<String> lignes) {
+        StringBuilder texte = new StringBuilder();
+        texte.append("Tour ").append(tour).append(" — ").append(nom);
+        for (String ligne : lignes) {
+            texte.append('\n').append("  ").append(ligne);
+        }
+        return texte.toString();
+    }
+
+    private static String ligneUtile(String message) {
+        if (message == null) {
+            return "";
+        }
+        String texte = message.trim();
+        if (texte.startsWith("Fin des revendications.")) {
+            texte = texte.substring("Fin des revendications.".length()).trim();
+        }
+        return texte;
+    }
+
+    private boolean manchesOntChange(BilanAvantCoup avant) {
+        List<Joueur> joueurs = partie.getJoueurs();
+        for (int i = 0; i < joueurs.size(); i++) {
+            if (partie.getManchesRemportees(joueurs.get(i)) != avant.manches()[i]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void annoncerFinDePartie() {
@@ -848,9 +893,6 @@ public final class MenuConsole {
         }
     }
 
-    /**
-     * @return l'index choisi, ou {@code -1} pour Retour
-     */
     private int choisirAvecRetour(String titre, List<String> options) {
         List<String> tout = new ArrayList<>(options);
         tout.add("Retour");
@@ -884,18 +926,41 @@ public final class MenuConsole {
         return bornes;
     }
 
-    private List<Integer> bornesRevendicables() {
-        Joueur joueur = partie.getJoueurCourant();
+    private List<Integer> bornesNonRevendiquees() {
         List<Integer> bornes = new ArrayList<>();
         for (Borne borne : partie.getBornes()) {
-            if (borne.estRevendiquee()) {
-                continue;
-            }
-            if (borne.getFormation(joueur).taille() >= partie.getRegles().capaciteBorne(borne)) {
+            if (!borne.estRevendiquee()) {
                 bornes.add(borne.getPosition());
             }
         }
         return bornes;
+    }
+
+    private List<String> libellesRevendication(List<Integer> positions) {
+        Joueur joueur = partie.getJoueurCourant();
+        List<String> libelles = new ArrayList<>();
+        for (int position : positions) {
+            Borne borne = partie.getBorne(position);
+            int capacite = partie.getRegles().capaciteBorne(borne);
+            int taille = borne.getFormation(joueur).taille();
+            String cartes = taille == 0 ? "vide" : cartesFormation(borne.getFormation(joueur));
+            String etat = taille >= capacite ? "complète" : taille + "/" + capacite;
+            libelles.add("Borne " + position + " — " + cartes + " (" + etat + ")");
+        }
+        return libelles;
+    }
+
+    private String cartesFormation(Formation formation) {
+        StringBuilder texte = new StringBuilder();
+        boolean premier = true;
+        for (Carte carte : formation.getCartes()) {
+            if (!premier) {
+                texte.append(", ");
+            }
+            premier = false;
+            texte.append(carte.libelle());
+        }
+        return texte.toString();
     }
 
     private boolean passageLegal() {
@@ -906,7 +971,7 @@ public final class MenuConsole {
         return partie.getRegles().verifierAction(partie, partie.getJoueurCourant(), action).valide();
     }
 
-    private boolean aUneRuse(Joueur joueur) {
+    private boolean aUneRuse() {
         return !rusesEnMain().isEmpty();
     }
 
@@ -920,7 +985,7 @@ public final class MenuConsole {
         return ruses;
     }
 
-    private boolean aUneExtension(Joueur joueur) {
+    private boolean aUneExtension() {
         return !extensionsEnMain().isEmpty();
     }
 

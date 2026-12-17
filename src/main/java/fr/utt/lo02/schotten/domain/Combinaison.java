@@ -4,10 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Classement calculé d'une formation. La comparaison s'arrête au type puis à
- * la somme : l'ordre de complétion est appliqué par l'arbitre, pas ici.
- */
+// Classement calculé d'une formation. La comparaison s'arrête au type puis à la somme : l'ordre de complétion est appliqué par l'arbitre, pas ici.
 public final class Combinaison implements Comparable<Combinaison> {
 
     private final TypeCombinaison type;

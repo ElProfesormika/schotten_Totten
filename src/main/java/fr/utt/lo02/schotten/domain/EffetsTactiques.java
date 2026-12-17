@@ -3,11 +3,10 @@ package fr.utt.lo02.schotten.domain;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Application des ruses. La validation a déjà eu lieu.
- * Chaque effet suit le texte du livret et rien d'autre.
- */
-final class EffetsTactiques {
+// Application des ruses. La validation a déjà eu lieu. Chaque effet suit le texte du livret et rien d'autre.
+final class EffetsTactiques implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     ResultatAction jouer(Partie partie, Action action) {
         CarteTactique carte = (CarteTactique) action.getCarte();

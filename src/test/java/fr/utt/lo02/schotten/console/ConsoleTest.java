@@ -11,6 +11,7 @@ import java.util.Random;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConsoleTest {
@@ -63,7 +64,7 @@ class ConsoleTest {
                 "1",
                 "1",
                 "1",
-                "1",
+                "2",
                 "3",
                 "");
         StringBuilder sortie = new StringBuilder();
@@ -77,11 +78,27 @@ class ConsoleTest {
         assertTrue(texte.contains("2. Non"));
         assertTrue(texte.contains("Partie démarrée."));
         assertTrue(texte.contains("1. Poser une carte"));
-        assertTrue(texte.contains("1. Passer"));
+        assertTrue(texte.contains("1. Revendiquer une borne"));
+        assertTrue(texte.contains("2. Passer"));
         assertEquals(PhaseTour.JOUER, menu.getPartie().getPhase());
         assertEquals(1, menu.getPartie().getIndexJoueurCourant());
         assertEquals(6, menu.getPartie().getJoueurs().get(0).getMain().size());
         assertEquals(1, menu.getPartie().getBorne(1).getFormation(menu.getPartie().getJoueurs().get(0)).taille());
+    }
+
+    @Test
+    void leJournalVirtuelNeParleDeRevendicationQueLorsquelleALieu() {
+        StringBuilder sortie = new StringBuilder();
+        MenuConsole menu = new MenuConsole(new Scanner(new StringReader("\n3\n")), sortie);
+        menu.demarrer("a", "ordinateur", "h", "ordinateur", false, false, 1, new Random(1));
+        menu.boucle();
+
+        String texte = sortie.toString();
+        assertTrue(texte.contains("Tour 1 — a"));
+        assertTrue(texte.contains("revendique la borne"));
+        assertFalse(texte.contains("Fin des revendications"));
+        assertFalse(texte.contains("Victoire de la rencontre"));
+        assertTrue(texte.contains("VAINQUEUR"));
     }
 
     @Test

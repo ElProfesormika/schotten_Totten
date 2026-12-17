@@ -19,12 +19,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Règles de la variante tactique. Elles complètent les règles classiques :
- * troupes d'élite, modes de combat, ruses, choix de pioche et passage
- * lorsqu'aucune carte Clan ne peut plus être posée.
- */
+// Règles de la variante tactique. Elles complètent les règles classiques : troupes d'élite, modes de combat, ruses, choix de pioche et passage lorsqu'aucune carte Clan ne peut plus être posée.
 public class ReglesTactiques extends ReglesBase {
+
+    private static final long serialVersionUID = 1L;
 
     @Override
     protected boolean tactiquesAutorisees() {

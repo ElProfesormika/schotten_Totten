@@ -2,10 +2,10 @@ package fr.utt.lo02.schotten.domain;
 
 import java.util.Objects;
 
-/**
- * Carte Clan : une couleur et une force de 1 à 9.
- */
+// Carte Clan : une couleur et une force de 1 à 9.
 public final class CarteClan extends Carte {
+
+    private static final long serialVersionUID = 1L;
 
     private final Couleur couleur;
     private final int valeur;

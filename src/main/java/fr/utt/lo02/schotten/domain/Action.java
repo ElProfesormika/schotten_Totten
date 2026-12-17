@@ -4,10 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Intention immuable. Les champs inutiles au type restent vides.
- * La cohérence minimale est vérifiée ici ; la légalité de jeu l'est par les règles.
- */
+// Intention immuable. Les champs inutiles au type restent vides. La cohérence minimale est vérifiée ici ; la légalité de jeu l'est par les règles.
 public final class Action {
 
     private final TypeAction type;

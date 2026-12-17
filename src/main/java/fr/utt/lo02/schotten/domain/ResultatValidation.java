@@ -1,8 +1,6 @@
 package fr.utt.lo02.schotten.domain;
 
-/**
- * Résultat de la validation d'une action, avant toute modification.
- */
+// Résultat de la validation d'une action, avant toute modification.
 public record ResultatValidation(boolean valide, MotifRefus motif, String message) {
 
     public static ResultatValidation ok() {

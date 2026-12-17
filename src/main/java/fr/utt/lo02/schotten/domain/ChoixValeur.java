@@ -1,13 +1,7 @@
 package fr.utt.lo02.schotten.domain;
 
-/**
- * Couleur et valeur choisies au moment de revendiquer, pour une troupe d'élite.
- *
- * @param carteId identifiant de la carte concernée
- * @param couleur couleur retenue
- * @param valeur  force retenue
- */
-public record ChoixValeur(String carteId, Couleur couleur, int valeur) {
+// Couleur et valeur choisies au moment de revendiquer, pour une troupe d'élite.
+public record ChoixValeur(String carteId, Couleur couleur, int valeur) implements java.io.Serializable {
 
     public ChoixValeur {
         if (carteId == null || carteId.isBlank()) {

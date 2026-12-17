@@ -9,6 +9,7 @@ import fr.utt.lo02.schotten.rules.ReglesTactiques;
 import fr.utt.lo02.schotten.rules.VerificateurVictoire;
 import fr.utt.lo02.schotten.strategy.StrategieRepli;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -18,11 +19,10 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 
-/**
- * Orchestre une rencontre. Elle ne contient pas les algorithmes de combinaison,
- * d'arbitrage ou de stratégie, et ne lit pas le clavier.
- */
-public final class Partie {
+// Orchestre une rencontre. Elle ne contient pas les algorithmes de combinaison, d'arbitrage ou de stratégie, et ne lit pas le clavier.
+public final class Partie implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final List<Joueur> joueurs;
     private final List<Borne> bornes;
@@ -44,7 +44,7 @@ public final class Partie {
     private int compteurCompletion;
     private final int[] manchesRemportees;
     private Joueur vainqueur;
-    /** Vrai si le joueur courant a déjà posé ou joué une carte pendant ce tour. */
+    // Vrai si le joueur courant a déjà posé ou joué une carte pendant ce tour.
     private boolean carteJoueeCeTour;
 
     private Partie(ConfigurationPartie configuration, List<Joueur> joueurs, Random random) {
@@ -83,10 +83,7 @@ public final class Partie {
         return nouvelle(configuration, premier, second, new Random());
     }
 
-    /**
-     * Met en place la manche courante : bornes, paquets, donne.
-     * Les scores et le décompte de manches sont conservés.
-     */
+    // Met en place la manche courante : bornes, paquets, donne. Les scores et le décompte de manches sont conservés.
     public void initialiser() {
         for (Joueur joueur : joueurs) {
             joueur.viderMain();
@@ -143,10 +140,7 @@ public final class Partie {
         return resultat;
     }
 
-    /**
-     * Fait jouer le joueur virtuel courant. Une proposition illégale est
-     * remplacée par un repli légal, sans application partielle.
-     */
+    // Fait jouer le joueur virtuel courant. Une proposition illégale est remplacée par un repli légal, sans application partielle.
     public ResultatAction jouerCoupVirtuel() {
         if (!(getJoueurCourant() instanceof JoueurVirtuel virtuel)) {
             return ResultatAction.interdite(MotifRefus.MAUVAIS_JOUEUR, "Le joueur courant n'est pas virtuel.");
@@ -345,9 +339,7 @@ public final class Partie {
         throw new IllegalStateException("Carte absente du côté de " + joueur.getNom() + " : " + id);
     }
 
-    /**
-     * État textuel stable, utilisé pour comparer une partie et sa sauvegarde.
-     */
+    // État textuel stable, utilisé pour comparer une partie et sa sauvegarde.
     public String description() {
         StringBuilder texte = new StringBuilder();
         texte.append("etat=").append(etat)
@@ -483,28 +475,35 @@ public final class Partie {
     ResultatAction cloturerPoseEtPiocher(String fait) {
         if (!carteJoueeCeTour) {
             changerJoueur();
-            return ResultatAction.succes(fait + " Aucune carte n'a été jouée, pas de pioche.");
+            return phrase(fait, "Aucune carte n'a été jouée, pas de pioche.");
         }
         int cible = configuration.nombreCartesInitiales();
         Joueur joueur = getJoueurCourant();
         if (joueur.getMain().size() >= cible) {
             changerJoueur();
-            return ResultatAction.succes(fait + " Main déjà complète.");
+            return phrase(fait, "Main déjà complète, pas de pioche.");
         }
         boolean clan = !piocheClan.estVide();
         boolean tactique = configuration.isVarianteTactique() && !piocheTactique.estVide();
         if (!clan && !tactique) {
             changerJoueur();
-            return ResultatAction.succes(fait + " Les pioches sont vides.");
+            return phrase(fait, "Les pioches sont vides.");
         }
         if (clan && tactique) {
             phase = PhaseTour.PIOCHER;
-            return ResultatAction.succes(fait + " Choisissez la pioche clan ou tactique.");
+            return phrase(fait, "Choisissez la pioche clan ou tactique.");
         }
         TypePioche type = clan ? TypePioche.CLAN : TypePioche.TACTIQUE;
         Carte carte = piocherVersMain(type);
         changerJoueur();
-        return ResultatAction.succes(fait + " Pioche : " + carte.libelle() + ".");
+        return phrase(fait, "Pioche : " + carte.libelle() + ".");
+    }
+
+    private static ResultatAction phrase(String fait, String suite) {
+        if (fait == null || fait.isBlank()) {
+            return ResultatAction.succes(suite);
+        }
+        return ResultatAction.succes(fait + " " + suite);
     }
 
     private void preparerBornesVides() {
@@ -577,19 +576,24 @@ public final class Partie {
         Borne borne = getBorne(action.getPositionBorne());
         ResultatRevendication decision = arbitre.verifierRevendication(
                 this, getJoueurCourant(), borne, action.getChoix());
+        String explication = decision.raison().endsWith(".")
+                ? decision.raison().substring(0, decision.raison().length() - 1)
+                : decision.raison();
         if (!decision.acceptee()) {
             return ResultatAction.refusLegal(
                     decision.motif() == null ? MotifRefus.REVENDICATION_REFUSEE : decision.motif(),
-                    decision.raison());
+                    "Borne " + borne.getPosition() + " refusée : " + explication + ".");
         }
         for (ChoixValeur choix : action.getChoix()) {
             borne.getFormation(getJoueurCourant()).enregistrerResolution(choix);
         }
         borne.attribuerA(getJoueurCourant());
+        String annonce = getJoueurCourant().getNom() + " revendique la borne " + borne.getPosition()
+                + " : " + explication + ".";
         if (verificateur.aGagne(this, getJoueurCourant())) {
-            return cloturerManche(getJoueurCourant(), decision.raison());
+            return cloturerManche(getJoueurCourant(), annonce);
         }
-        return ResultatAction.succes(decision.raison());
+        return ResultatAction.succes(annonce);
     }
 
     private ResultatAction appliquerPassage() {
@@ -600,7 +604,7 @@ public final class Partie {
             phase = PhaseTour.REVENDIQUER;
             return ResultatAction.succes("Aucune carte ne peut être posée. Vous pouvez revendiquer, puis passer.");
         }
-        return cloturerPoseEtPiocher("Fin des revendications.");
+        return cloturerPoseEtPiocher(null);
     }
 
     private ResultatAction appliquerPioche(Action action) {
@@ -621,18 +625,16 @@ public final class Partie {
         vainqueurManche.ajouterScore(ConfigurationPartie.POINTS_VAINQUEUR_MANCHE);
         perdant.ajouterScore(verificateur.nombreBornes(bornes, perdant));
         manchesRemportees[indexDe(vainqueurManche)]++;
-        String message = raison + " " + vainqueurManche.getNom() + " remporte la manche "
-                + mancheCourante + " (" + vainqueurManche.getScore() + " points, "
-                + perdant.getNom() + " " + perdant.getScore() + ").";
-        if (manchesRemportees[indexDe(vainqueurManche)] >= configuration.getManchesGagnantes()) {
+        boolean rencontreGagnee = manchesRemportees[indexDe(vainqueurManche)] >= configuration.getManchesGagnantes();
+        if (rencontreGagnee) {
             vainqueur = vainqueurManche;
             etat = EtatPartie.TERMINEE;
             phase = PhaseTour.TERMINEE;
-            return ResultatAction.succes(message + " Victoire de la rencontre.");
+            return ResultatAction.succes(raison);
         }
         mancheCourante++;
         initialiser();
-        return ResultatAction.succes(message + " Manche " + mancheCourante + ".");
+        return ResultatAction.succes(raison);
     }
 
     private void changerJoueur() {
@@ -667,9 +669,7 @@ public final class Partie {
         return toutes;
     }
 
-    /**
-     * Reconstruit une partie déjà distribuée. Utilisé par la sauvegarde et les scénarios de test.
-     */
+    // Reconstruit une partie déjà distribuée. Utilisé par la sauvegarde et les scénarios de test.
     public static Partie reconstituer(ConfigurationPartie configuration, Joueur premier, Joueur second,
                                       List<Borne> bornesPretes, Pioche clan, Pioche tactique,
                                       List<Carte> defausse, EtatPartie etat, PhaseTour phase,

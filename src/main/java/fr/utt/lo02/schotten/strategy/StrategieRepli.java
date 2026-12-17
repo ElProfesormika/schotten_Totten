@@ -6,11 +6,10 @@ import fr.utt.lo02.schotten.domain.Partie;
 import fr.utt.lo02.schotten.domain.TypeAction;
 import fr.utt.lo02.schotten.rules.GenerateurActions;
 
-/**
- * Premier coup légal dans un ordre stable. Sert de filet lorsque la stratégie
- * courante propose une action refusée.
- */
+// Premier coup légal dans un ordre stable. Sert de filet lorsque la stratégie courante propose une action refusée.
 public final class StrategieRepli implements StrategieJeu {
+
+    private static final long serialVersionUID = 1L;
 
     private final GenerateurActions generateur = new GenerateurActions();
 

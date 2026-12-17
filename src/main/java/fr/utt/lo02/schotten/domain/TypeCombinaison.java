@@ -1,11 +1,6 @@
 package fr.utt.lo02.schotten.domain;
 
-/**
- * Familles de combinaisons, de la plus faible à la plus forte.
- *
- * <p>Ordre du livret, de la plus forte à la plus faible : suite couleur,
- * brelan, couleur, suite, somme.
- */
+// De la plus faible à la plus forte : somme, suite, couleur, brelan, suite couleur.
 public enum TypeCombinaison {
     SOMME(0),
     SUITE(1),

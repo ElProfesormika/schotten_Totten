@@ -13,18 +13,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Détermine si l'adversaire peut encore constituer une formation strictement
- * plus forte que celle du demandeur.
- *
- * <p>Le livret limite la preuve aux cartes déjà posées : les cartes encore
- * en main ou dans les pioches sont considérées comme accessibles, y compris
- * celles de la main du demandeur. Les cartes déjà posées et la défausse ne
- * le sont pas. Un second joker est exclu si l'adversaire en a déjà un de
- * son côté. La limite « une tactique de plus » n'est pas utilisée dans la
- * preuve : elle peut être levée plus tard, et ne serait donc pas irréfutable.
- */
-public final class ProuveurRevendication {
+// Dit si l'adversaire peut encore battre la formation avec les cartes non posées. Voir TODO_RULES.md.
+public final class ProuveurRevendication implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final EvaluateurCombinaison evaluateur;
 

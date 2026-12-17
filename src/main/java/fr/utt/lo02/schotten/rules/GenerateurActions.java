@@ -15,11 +15,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Énumère des actions légales et déterministes. Les revendications proposées
- * sont celles que l'arbitre accepterait.
- */
-public final class GenerateurActions {
+// Énumère des actions légales et déterministes. Les revendications proposées sont celles que l'arbitre accepterait.
+public final class GenerateurActions implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final ChoixTactiques choixTactiques;
 

@@ -16,11 +16,10 @@ import fr.utt.lo02.schotten.domain.ResultatValidation;
 import fr.utt.lo02.schotten.domain.TypeAction;
 import fr.utt.lo02.schotten.domain.TypePioche;
 
-/**
- * Règles classiques : pose d'une carte Clan, revendication après la pose,
- * pioche d'une carte Clan, passage seulement lorsqu'aucune pose n'est possible.
- */
+// Règles classiques : pose d'une carte Clan, revendication après la pose, pioche d'une carte Clan, passage seulement lorsqu'aucune pose n'est possible.
 public class ReglesBase implements ReglesPartie {
+
+    private static final long serialVersionUID = 1L;
 
     @Override
     public ResultatValidation verifierAction(Partie partie, Joueur joueur, Action action) {

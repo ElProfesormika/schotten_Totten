@@ -10,15 +10,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Calcule le classement d'une formation. Ne modifie pas la partie et
- * n'attribue aucune borne.
- *
- * <p>Départage du livret : à type égal, la somme la plus élevée l'emporte.
- * L'égalité parfaite (même type et même somme) vaut zéro ; l'arbitre applique
- * ensuite l'ordre de complétion.
- */
-public final class EvaluateurCombinaison {
+// Classe une formation : type, puis somme. L'ordre de complétion est laissé à l'arbitre.
+public final class EvaluateurCombinaison implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     public Combinaison evaluer(List<ValeurEffective> cartes, ContexteEvaluation contexte) {
         if (cartes == null || cartes.isEmpty()) {
@@ -37,9 +32,7 @@ public final class EvaluateurCombinaison {
                 "Taille de formation non couverte par les règles fixées : " + cartes.size());
     }
 
-    /**
-     * Convention : positif si {@code a} est strictement supérieure à {@code b}.
-     */
+    // Convention : positif si a est strictement supérieure à b.
     public int comparer(Combinaison a, Combinaison b) {
         return a.compareTo(b);
     }

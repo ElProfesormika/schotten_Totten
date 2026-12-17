@@ -117,7 +117,7 @@ La revendication anticipée exige une formation complète, et que l'adversaire n
 
 Depuis une partie : menu `Sauvegarder`, puis le nom du fichier. Depuis le menu principal : `Charger une partie`, puis le nom du fichier.
 
-Le format est un JSON propre au projet, version 1. `GestionnaireSauvegarde` est un singleton. La stratégie d'un ordinateur est relue par son nom (`StrategieAttaque`, `StrategieDefense`, `StrategieRepli`). Une sauvegarde qui contient une carte d'extension, ou le drapeau `extensions` à vrai, est refusée.
+`Partie` implémente `java.io.Serializable`. `GestionnaireSauvegarde`, un singleton, l'écrit avec `ObjectOutputStream` et la relit avec `ObjectInputStream`. Une sauvegarde qui contient une carte d'extension est refusée.
 
 ## Architecture
 
@@ -126,7 +126,7 @@ src/main/java/fr/utt/lo02/schotten/
   domain/        cartes, bornes, joueurs, partie, actions
   rules/         légalité, combinaisons, revendication, victoire
   strategy/      StrategieAttaque, StrategieDefense, StrategieRepli
-  persistence/   JSON et GestionnaireSauvegarde
+  persistence/   GestionnaireSauvegarde (Serializable)
   console/       saisie, affichage, menus
   exceptions/
 src/test/java/   tests JUnit 5

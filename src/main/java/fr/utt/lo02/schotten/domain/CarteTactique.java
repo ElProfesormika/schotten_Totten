@@ -1,10 +1,9 @@
 package fr.utt.lo02.schotten.domain;
 
-/**
- * Carte Tactique. L'effet est appliqué par le moteur selon {@link TypeTactique},
- * pas par une cascade de conditions dans {@link Partie}.
- */
+// Carte Tactique. L'effet est appliqué par le moteur selon TypeTactique, pas par une cascade de conditions dans Partie.
 public final class CarteTactique extends Carte {
+
+    private static final long serialVersionUID = 1L;
 
     private final TypeTactique type;
     private final int exemplaire;

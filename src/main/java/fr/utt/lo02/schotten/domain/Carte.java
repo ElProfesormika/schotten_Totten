@@ -1,13 +1,12 @@
 package fr.utt.lo02.schotten.domain;
 
+import java.io.Serializable;
 import java.util.Objects;
 
-/**
- * Carte jouable. L'identité est l'identifiant stable, partagé par la
- * sauvegarde et les effets. Deux instances de même identifiant représentent
- * la même carte du paquet.
- */
-public abstract class Carte {
+// Carte jouable. L'identité est l'identifiant stable. Deux instances de même identifiant représentent la même carte du paquet.
+public abstract class Carte implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String id;
 

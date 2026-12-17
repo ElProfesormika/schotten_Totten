@@ -8,11 +8,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 
-/**
- * Pile face cachée. Le sommet est pioché en premier. Un générateur injecté
- * rend le mélange reproductible.
- */
-public final class Pioche {
+// Pile face cachée. Le sommet est pioché en premier. Un générateur injecté rend le mélange reproductible.
+public final class Pioche implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final Deque<Carte> cartes = new ArrayDeque<>();
 

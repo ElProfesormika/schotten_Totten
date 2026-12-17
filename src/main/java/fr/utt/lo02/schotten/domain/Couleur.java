@@ -1,13 +1,6 @@
 package fr.utt.lo02.schotten.domain;
 
-/**
- * Couleurs des cartes Clan.
- *
- * <p>Le livret impose six couleurs. Les exemples citent rouge, bleu, vert et
- * mauve. Jaune et orange ne sont pas nommées dans l'annexe : ce sont les deux
- * couleurs complémentaires retenues pour constituer le paquet de 54 cartes.
- * Seule l'identité de couleur compte pour les combinaisons, pas le libellé.
- */
+// Six couleurs de cartes Clan. Jaune et orange complètent le livret : voir TODO_RULES.md.
 public enum Couleur {
     ROUGE,
     BLEU,
@@ -16,9 +9,6 @@ public enum Couleur {
     MAUVE,
     ORANGE;
 
-    /**
-     * @return le nom affichable, avec une majuscule initiale
-     */
     public String libelle() {
         String nom = name().toLowerCase();
         return Character.toUpperCase(nom.charAt(0)) + nom.substring(1);

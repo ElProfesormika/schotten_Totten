@@ -16,17 +16,10 @@ import fr.utt.lo02.schotten.domain.ValeurEffective;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Décide si une revendication est gagnée. Ne modifie pas la partie.
- *
- * <p>Deux formations complètes sont comparées. Si l'adversaire n'a pas fini,
- * la revendication n'est acceptée que s'il ne peut plus battre la combinaison,
- * quelles que soient les cartes encore hors plateau. Une égalité n'est pas
- * une défaite du demandeur lorsque celui-ci a complété le premier : le livret
- * donne alors la borne à ce joueur. Le demandeur qui termine second et qui
- * est seulement à égalité est refusé, sans transférer la borne.
- */
-public final class Arbitre {
+// Accepte ou refuse une revendication, sans modifier la partie.
+public final class Arbitre implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final EvaluateurCombinaison evaluateur;
     private final ProuveurRevendication prouveur;
@@ -84,8 +77,7 @@ public final class Arbitre {
                             + borne.getPosition() + ".");
         }
         return ResultatRevendication.gagnee(
-                "Revendication anticipée acceptée : " + mienneCombinaison
-                        + " ne peut plus être battue sur la borne " + borne.getPosition() + ".");
+                "Revendication anticipée : " + mienneCombinaison + " ne peut plus être battue.");
     }
 
     private ResultatRevendication comparerCompletes(Formation mienne, Formation sienne,

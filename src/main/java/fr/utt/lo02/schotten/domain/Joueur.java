@@ -2,15 +2,16 @@ package fr.utt.lo02.schotten.domain;
 
 import fr.utt.lo02.schotten.exceptions.ActionInvalideException;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Participant. Ne décide pas de la légalité d'une action.
- */
-public abstract class Joueur {
+// Participant. Ne décide pas de la légalité d'une action.
+public abstract class Joueur implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String nom;
     private final List<Carte> main = new ArrayList<>();

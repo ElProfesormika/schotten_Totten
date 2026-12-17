@@ -4,11 +4,10 @@ import fr.utt.lo02.schotten.strategy.StrategieJeu;
 
 import java.util.Objects;
 
-/**
- * Joueur dont le choix est délégué à une {@link StrategieJeu}.
- * Les algorithmes ne sont pas écrits dans cette classe.
- */
+// Joueur dont le choix est délégué à une StrategieJeu. Les algorithmes ne sont pas écrits dans cette classe.
 public class JoueurVirtuel extends Joueur {
+
+    private static final long serialVersionUID = 1L;
 
     private StrategieJeu strategie;
 

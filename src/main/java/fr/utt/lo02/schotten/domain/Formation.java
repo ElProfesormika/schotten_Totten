@@ -6,10 +6,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Cartes posées par un joueur sur une borne. Ne classe pas la combinaison.
- */
-public final class Formation {
+// Cartes posées par un joueur sur une borne. Ne classe pas la combinaison.
+public final class Formation implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final List<Carte> cartes = new ArrayList<>();
     private final Map<String, ChoixValeur> resolutions = new LinkedHashMap<>();

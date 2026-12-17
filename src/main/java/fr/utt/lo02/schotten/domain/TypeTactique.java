@@ -1,8 +1,6 @@
 package fr.utt.lo02.schotten.domain;
 
-/**
- * Les dix cartes Tactique de la variante (deux jokers et huit cartes uniques).
- */
+// Les dix cartes Tactique de la variante (deux jokers et huit cartes uniques).
 public enum TypeTactique {
     JOKER(CategorieTactique.TROUPE_ELITE, 2),
     ESPION(CategorieTactique.TROUPE_ELITE, 1),

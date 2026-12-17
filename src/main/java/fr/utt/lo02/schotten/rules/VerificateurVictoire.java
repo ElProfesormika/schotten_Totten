@@ -8,10 +8,10 @@ import fr.utt.lo02.schotten.domain.Partie;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Conditions de victoire d'une manche : cinq bornes, ou trois bornes adjacentes.
- */
-public final class VerificateurVictoire {
+// Conditions de victoire d'une manche : cinq bornes, ou trois bornes adjacentes.
+public final class VerificateurVictoire implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     public boolean aGagne(Partie partie, Joueur joueur) {
         return possedeCinqBornes(partie, joueur) || possedeTroisAdjacentes(partie, joueur);

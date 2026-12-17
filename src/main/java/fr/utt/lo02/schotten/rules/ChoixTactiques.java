@@ -9,12 +9,10 @@ import fr.utt.lo02.schotten.domain.ContexteEvaluation;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Choisit, pour les troupes d'élite d'une formation, la déclaration qui
- * maximise la combinaison. Une déclaration plus faible ne peut pas réussir
- * une revendication que la plus forte échoue.
- */
-public final class ChoixTactiques {
+// Choisit, pour les troupes d'élite d'une formation, la déclaration qui maximise la combinaison. Une déclaration plus faible ne peut pas réussir une revendication que la plus forte échoue.
+public final class ChoixTactiques implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final EvaluateurCombinaison evaluateur;
 

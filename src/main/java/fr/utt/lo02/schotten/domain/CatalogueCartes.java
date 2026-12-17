@@ -3,10 +3,7 @@ package fr.utt.lo02.schotten.domain;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Fabrique simple des cartes du paquet. Chaque appel renvoie de nouvelles
- * instances, afin que deux parties ne partagent pas les mêmes objets.
- */
+// Cartes du paquet. Chaque appel renvoie de nouvelles instances, afin que deux parties ne partagent pas les mêmes objets.
 public final class CatalogueCartes {
 
     private CatalogueCartes() {

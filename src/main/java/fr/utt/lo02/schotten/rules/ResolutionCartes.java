@@ -13,10 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Traduit une formation en valeurs comparables, à partir des déclarations
- * faites au moment de la revendication.
- */
+// Traduit une formation en valeurs comparables, à partir des déclarations faites au moment de la revendication.
 final class ResolutionCartes {
 
     private ResolutionCartes() {

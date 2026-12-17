@@ -1,8 +1,6 @@
 package fr.utt.lo02.schotten.domain;
 
-/**
- * Raison structurée d'un refus. Le texte affiché au joueur est séparé du motif.
- */
+// Raison structurée d'un refus. Le texte affiché au joueur est séparé du motif.
 public enum MotifRefus {
     PARTIE_TERMINEE,
     MAUVAIS_JOUEUR,

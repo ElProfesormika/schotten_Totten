@@ -4,11 +4,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Une des neuf bornes. Deux côtés, un par joueur. Un mode de combat éventuel
- * est posé sur la tuile et ne compte pas dans la formation.
- */
-public final class Borne {
+// Une des neuf bornes. Deux côtés, un par joueur. Un mode de combat éventuel est posé sur la tuile et ne compte pas dans la formation.
+public final class Borne implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final int position;
     private final Map<Joueur, Formation> formations = new LinkedHashMap<>();

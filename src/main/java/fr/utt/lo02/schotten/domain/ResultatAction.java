@@ -1,13 +1,6 @@
 package fr.utt.lo02.schotten.domain;
 
-/**
- * Compte rendu d'une action soumise au moteur.
- *
- * @param legale    l'action respectait la phase et les préconditions
- * @param appliquee l'état de la partie a changé
- * @param motif     motif de refus, ou {@code null}
- * @param message   explication lisible
- */
+// Compte rendu d'une action soumise au moteur.
 public record ResultatAction(boolean legale, boolean appliquee, MotifRefus motif, String message) {
 
     public static ResultatAction succes(String message) {

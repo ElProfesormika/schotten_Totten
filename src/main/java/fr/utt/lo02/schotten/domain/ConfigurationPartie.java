@@ -4,12 +4,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Options choisies avant la première donne. La variante Experts n'existe pas
- * ici : le sujet l'exclut, et le livret la décrit comme une revendication
- * en début de tour, qui n'est donc pas proposée.
- */
-public final class ConfigurationPartie {
+// Options de la rencontre. La variante Experts n'est pas proposée.
+public final class ConfigurationPartie implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     public static final int NOMBRE_BORNES = 9;
     public static final int CAPACITE_FORMATION_CLASSIQUE = 3;

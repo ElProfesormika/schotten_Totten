@@ -1,10 +1,6 @@
 package fr.utt.lo02.schotten.exceptions;
 
-/**
- * Une opération interne a été appelée hors de ses préconditions
- * (carte absente, capacité dépassée après validation, etc.).
- * Les refus de règle courants sont renvoyés par un résultat, pas par cette exception.
- */
+// Précondition interne violée. Un coup illégal renvoie un résultat, pas cette exception.
 public class ActionInvalideException extends RuntimeException {
 
     public ActionInvalideException(String message) {

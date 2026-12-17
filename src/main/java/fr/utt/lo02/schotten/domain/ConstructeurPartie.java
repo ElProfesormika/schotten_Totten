@@ -5,10 +5,7 @@ import fr.utt.lo02.schotten.strategy.StrategieJeu;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Assemble une partie dans un état précis : sauvegarde et scénarios de test.
- * Les complétions manquantes reçoivent un ordre croissant, borne par borne.
- */
+// Assemble une partie dans un état précis : sauvegarde et scénarios de test. Les complétions manquantes reçoivent un ordre croissant, borne par borne.
 public final class ConstructeurPartie {
 
     private final ConfigurationPartie configuration;

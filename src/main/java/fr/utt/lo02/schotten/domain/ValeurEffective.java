@@ -1,8 +1,6 @@
 package fr.utt.lo02.schotten.domain;
 
-/**
- * Carte ramenée à une couleur et une force, après résolution des troupes d'élite.
- */
+// Carte ramenée à une couleur et une force, après résolution des troupes d'élite.
 public record ValeurEffective(Couleur couleur, int valeur) {
 
     public ValeurEffective {
