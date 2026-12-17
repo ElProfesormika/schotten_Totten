@@ -450,6 +450,22 @@ public final class Partie implements Serializable {
         defausse.add(carte);
     }
 
+    Carte retirerDernierClanDefausse() {
+        for (int i = defausse.size() - 1; i >= 0; i--) {
+            if (defausse.get(i) instanceof CarteClan) {
+                return defausse.remove(i);
+            }
+        }
+        return null;
+    }
+
+    Carte defausserSommetClan() {
+        return piocheClan.piocher().map(carte -> {
+            defausse.add(carte);
+            return carte;
+        }).orElse(null);
+    }
+
     void actualiserCompletion(Borne borne) {
         int capacite = regles.capaciteBorne(borne);
         for (Joueur joueur : joueurs) {
@@ -555,8 +571,12 @@ public final class Partie implements Serializable {
             joueur.retirerCarte(extension);
             defausse.add(extension);
             carteJoueeCeTour = true;
-            extension.appliquerEffet(this, action);
-            return cloturerPoseEtPiocher(extension.libelle() + " est jouée.");
+            String fait = extension.libelle() + " est jouée. " + extension.appliquerEffet(this, action);
+            if (extension.ouvreRevendication()) {
+                phase = PhaseTour.REVENDIQUER;
+                return ResultatAction.succes(fait);
+            }
+            return cloturerPoseEtPiocher(fait);
         }
         return effets.jouer(this, action);
     }

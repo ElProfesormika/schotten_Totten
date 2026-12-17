@@ -69,7 +69,7 @@ Les noms des joueurs, le nom d'un fichier et une graine fixée se saisissent en 
 2. Si le joueur est un ordinateur : `1` Attaque, `2` Défense.
 3. Même série de questions pour le joueur 2.
 4. Cartes tactiques : `1` Oui, `2` Non.
-5. Extensions : `1` Oui, `2` Non. Aucune carte d'extension n'est décrite dans les documents : l'option n'ajoute pas de carte.
+5. Extensions : `1` Oui, `2` Non. Oui mélange trois cartes au paquet Clan : Élan, Récupération et Trouble.
 6. Nombre de manches gagnantes : `1`, `2` ou `3`.
 7. Graine aléatoire : `1` Au hasard, `2` Fixer une graine.
 
@@ -107,6 +107,8 @@ Version tactique : 7 cartes en main et un second paquet de 10 cartes Tactique (2
 
 Un tour consiste à poser une carte sur une borne, éventuellement revendiquer une ou plusieurs bornes, puis piocher. Si les deux paquets contiennent encore des cartes, le joueur choisit lequel. Une pioche vide n'empêche pas de continuer. Une ruse n'est pas posée sur une borne : elle n'ouvre pas la revendication.
 
+Si les extensions sont demandées, trois cartes rejoignent le paquet Clan. Elles se jouent depuis la main et ne se posent pas. Élan ouvre la revendication. Récupération reprend la dernière carte Clan de la défausse. Trouble défausse la première carte de la pioche Clan.
+
 Combinaisons, de la plus forte à la plus faible : suite couleur, brelan, couleur, suite, somme. À type égal, la somme la plus élevée l'emporte. À somme égale, la borne revient à qui a complété sa formation en premier. Une revendication refusée ne donne pas la borne à l'adversaire.
 
 La manche est gagnée avec 5 bornes, ou avec 3 bornes adjacentes.
@@ -117,7 +119,7 @@ La revendication anticipée exige une formation complète, et que l'adversaire n
 
 Depuis une partie : menu `Sauvegarder`, puis le nom du fichier. Depuis le menu principal : `Charger une partie`, puis le nom du fichier.
 
-`Partie` implémente `java.io.Serializable`. `GestionnaireSauvegarde`, un singleton, l'écrit avec `ObjectOutputStream` et la relit avec `ObjectInputStream`. Une sauvegarde qui contient une carte d'extension est refusée.
+`Partie` implémente `java.io.Serializable`. `GestionnaireSauvegarde`, un singleton, l'écrit avec `ObjectOutputStream` et la relit avec `ObjectInputStream`.
 
 ## Architecture
 
@@ -140,7 +142,6 @@ Le domaine ne lit pas le clavier et n'écrit pas sur la console. Une action ill�
 
 - Interface graphique.
 - Variante Experts.
-- Cartes d'extension concrètes. `CarteExtension` est le point d'ajout ; aucun effet n'a été inventé.
 - Le départ « qui a voyagé le plus récemment près de l'Écosse ». Le premier joueur annoncé commence chaque manche.
 
 ## Règles isolées

@@ -12,6 +12,7 @@ import fr.utt.lo02.schotten.domain.MotifRefus;
 import fr.utt.lo02.schotten.domain.Partie;
 import fr.utt.lo02.schotten.domain.PhaseTour;
 import fr.utt.lo02.schotten.domain.ResultatAction;
+import fr.utt.lo02.schotten.domain.TypeExtension;
 import fr.utt.lo02.schotten.domain.TypePioche;
 import fr.utt.lo02.schotten.domain.TypeTactique;
 import org.junit.jupiter.api.Test;
@@ -187,27 +188,45 @@ class TactiqueTest {
     }
 
     @Test
-    void uneExtensionEstUnPointDAccrocheSansEffetInvente() {
-        final boolean[] appele = {false};
-        CarteExtension extension = new CarteExtension("EXT-TEST", "Essai") {
-            @Override
-            public void appliquerEffet(Partie partie, Action action) {
-                appele[0] = true;
-            }
-        };
-        ConfigurationPartie configuration = ConfigurationPartie.classique().avecExtensions(List.of(extension));
-        Partie partie = new ConstructeurPartie(configuration, "Aline", "Bruno")
-                .main(0, List.of(extension))
+    void lesExtensionsOntLeurEffetEtRestentOptionnelles() {
+        CarteExtension elan = CatalogueCartes.extension(TypeExtension.ELAN, 1);
+        Partie avecElan = partieExtension(elan).piocheClan(List.of()).construire();
+        assertTrue(avecElan.executerAction(Action.jouerExtension(elan)).appliquee());
+        assertEquals(PhaseTour.REVENDIQUER, avecElan.getPhase());
+        assertTrue(avecElan.getDefausse().contains(elan));
+
+        Carte reprise = CatalogueCartes.clan(Couleur.ROUGE, 4);
+        CarteExtension recuperation = CatalogueCartes.extension(TypeExtension.RECUPERATION, 1);
+        Partie avecRecuperation = partieExtension(recuperation)
+                .defausse(List.of(reprise))
                 .piocheClan(List.of())
                 .construire();
-        assertTrue(partie.executerAction(Action.jouerExtension(extension)).appliquee());
-        assertTrue(appele[0]);
-        assertTrue(partie.getDefausse().contains(extension));
+        ResultatAction repriseFaite = avecRecuperation.executerAction(Action.jouerExtension(recuperation));
+        assertTrue(repriseFaite.appliquee());
+        assertTrue(repriseFaite.message().contains("Rouge-4"));
+        assertTrue(avecRecuperation.getJoueurs().get(0).getMain().contains(reprise));
+
+        Carte dessus = CatalogueCartes.clan(Couleur.BLEU, 1);
+        Carte suivante = CatalogueCartes.clan(Couleur.BLEU, 2);
+        CarteExtension trouble = CatalogueCartes.extension(TypeExtension.TROUBLE, 1);
+        Partie avecTrouble = partieExtension(trouble)
+                .piocheClan(List.of(dessus, suivante))
+                .construire();
+        ResultatAction troubleJoue = avecTrouble.executerAction(Action.jouerExtension(trouble));
+        assertTrue(troubleJoue.appliquee());
+        assertTrue(troubleJoue.message().contains("Bleu-1"));
+        assertTrue(avecTrouble.getDefausse().contains(dessus));
+        assertTrue(avecTrouble.getJoueurs().get(0).getMain().contains(suivante));
 
         Partie sans = new ConstructeurPartie(ConfigurationPartie.classique(), "Aline", "Bruno")
-                .main(0, List.of(extension))
+                .main(0, List.of(elan))
                 .construire();
-        assertFalse(sans.executerAction(Action.jouerExtension(extension)).legale());
+        assertFalse(sans.executerAction(Action.jouerExtension(elan)).legale());
+    }
+
+    private static ConstructeurPartie partieExtension(CarteExtension carte) {
+        return new ConstructeurPartie(ConfigurationPartie.classique().avecExtensions(List.of(carte)), "Aline", "Bruno")
+                .main(0, List.of(carte));
     }
 
     private static ConstructeurPartie baseTactique() {

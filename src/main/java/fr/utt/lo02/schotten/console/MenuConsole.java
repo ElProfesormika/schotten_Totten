@@ -5,6 +5,7 @@ import fr.utt.lo02.schotten.domain.Borne;
 import fr.utt.lo02.schotten.domain.Carte;
 import fr.utt.lo02.schotten.domain.CarteExtension;
 import fr.utt.lo02.schotten.domain.CarteTactique;
+import fr.utt.lo02.schotten.domain.CatalogueCartes;
 import fr.utt.lo02.schotten.domain.ChoixValeur;
 import fr.utt.lo02.schotten.domain.ConfigurationPartie;
 import fr.utt.lo02.schotten.domain.Couleur;
@@ -148,10 +149,7 @@ public final class MenuConsole {
         boolean extensions = choisir("Extensions", List.of("Oui", "Non")) == 0;
         int manches = choisir("Nombre de manches gagnantes", List.of("1", "2", "3")) + 1;
         Random random = graineChoisie();
-        if (extensions) {
-            ecrire("Aucune carte d'extension n'est décrite dans les documents : l'option n'ajoute pas de carte.");
-        }
-        ConfigurationPartie configuration = new ConfigurationPartie(tactique, false, manches);
+        ConfigurationPartie configuration = creerConfiguration(tactique, extensions, manches);
         partie = Partie.nouvelle(configuration,
                 creerJoueur(nom1, type1, strategie1),
                 creerJoueur(nom2, type2, strategie2),
@@ -583,15 +581,19 @@ public final class MenuConsole {
     // Démarre une partie. La variante Experts n'est pas proposée.
     public void demarrer(String nom1, String type1, String nom2, String type2,
                          boolean tactique, boolean extensions, int manches, Random random) {
-        if (extensions) {
-            ecrire("Aucune carte d'extension n'est décrite dans les documents : l'option n'ajoute pas de carte.");
-        }
-        ConfigurationPartie configuration = new ConfigurationPartie(tactique, false, manches);
+        ConfigurationPartie configuration = creerConfiguration(tactique, extensions, manches);
         partie = Partie.nouvelle(configuration,
                 creerJoueur(nom1, type1, null),
                 creerJoueur(nom2, type2, null),
                 random);
         ecrire("Partie démarrée.");
+    }
+
+    private ConfigurationPartie creerConfiguration(boolean tactique, boolean extensions, int manches) {
+        if (!extensions) {
+            return new ConfigurationPartie(tactique, false, manches);
+        }
+        return new ConfigurationPartie(tactique, true, manches, CatalogueCartes.paquetExtension());
     }
 
     private Joueur creerJoueur(String nom, String type, String strategie) {

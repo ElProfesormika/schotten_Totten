@@ -1,6 +1,7 @@
 package fr.utt.lo02.schotten.strategy;
 
 import fr.utt.lo02.schotten.domain.Action;
+import fr.utt.lo02.schotten.domain.CarteExtension;
 import fr.utt.lo02.schotten.domain.Joueur;
 import fr.utt.lo02.schotten.domain.JoueurVirtuel;
 import fr.utt.lo02.schotten.domain.Partie;
@@ -36,24 +37,37 @@ abstract class StrategieBase implements StrategieJeu {
 
     protected abstract int score(Partie partie, Joueur joueur, Action action);
 
+    private int valeur(Partie partie, Joueur joueur, Action action) {
+        if (action.getType() == TypeAction.PLACER_CARTE) {
+            return score(partie, joueur, action);
+        }
+        if (action.getCarte() instanceof CarteExtension extension) {
+            return extension.interet(partie, joueur);
+        }
+        return -1;
+    }
+
     private Action meilleurePose(Partie partie, Joueur joueur, List<Action> actions) {
         Action meilleure = null;
         int meilleurScore = Integer.MIN_VALUE;
         for (Action action : actions) {
-            if (action.getType() != TypeAction.PLACER_CARTE) {
+            int valeur = valeur(partie, joueur, action);
+            if (valeur < 0 || valeur <= meilleurScore) {
                 continue;
             }
-            int valeur = score(partie, joueur, action);
-            if (valeur > meilleurScore) {
-                meilleurScore = valeur;
-                meilleure = action;
-            }
+            meilleurScore = valeur;
+            meilleure = action;
         }
         if (meilleure != null) {
             return meilleure;
         }
         for (Action action : actions) {
-            if (action.getType() != TypeAction.PASSER_TOUR) {
+            if (action.getType() != TypeAction.PASSER_TOUR && !(action.getCarte() instanceof CarteExtension)) {
+                return action;
+            }
+        }
+        for (Action action : actions) {
+            if (action.getType() == TypeAction.PASSER_TOUR) {
                 return action;
             }
         }

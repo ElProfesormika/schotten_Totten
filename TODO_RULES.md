@@ -61,11 +61,14 @@ de leur famille, dans l'ordre indiqué.
 
 ## Extensions
 
-Aucun texte de carte d'extension ne figure dans le dépôt.
-`CarteExtension` est le point d'ajout. Aucun effet n'a été inventé.
-L'option activée sans carte fournie ne change pas le paquet.
-La console le signale. Une sauvegarde qui contiendrait une extension est refusée,
-faute de pouvoir reconstruire la classe concrète.
+Le sujet demande de concevoir les cartes. Elles ne figurent pas dans le livret.
+Trois cartes, un exemplaire chacune, entrent dans le paquet Clan si l'option est oui :
+
+- Élan : se joue depuis la main et ouvre la revendication, puis la pioche habituelle.
+- Récupération : reprend la dernière carte Clan de la défausse.
+- Trouble : défausse la première carte de la pioche Clan.
+
+Une extension ne se pose pas sur une borne. Sans l'option, aucune n'entre dans le paquet.
 
 ## Manches et départ
 

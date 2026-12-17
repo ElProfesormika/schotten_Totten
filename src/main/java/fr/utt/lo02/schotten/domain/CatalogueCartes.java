@@ -17,6 +17,10 @@ public final class CatalogueCartes {
         return new CarteTactique(type, exemplaire);
     }
 
+    public static CarteExtension extension(TypeExtension type, int exemplaire) {
+        return new CarteExtension(type, exemplaire);
+    }
+
     public static Carte parId(String id) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Identifiant de carte vide");
@@ -34,9 +38,14 @@ public final class CatalogueCartes {
         if (tiret <= 0) {
             throw new IllegalArgumentException("Identifiant inconnu : " + id);
         }
-        TypeTactique type = TypeTactique.valueOf(id.substring(0, tiret));
+        String nom = id.substring(0, tiret);
         int exemplaire = Integer.parseInt(id.substring(tiret + 1));
-        return new CarteTactique(type, exemplaire);
+        for (TypeExtension extension : TypeExtension.values()) {
+            if (extension.name().equals(nom)) {
+                return new CarteExtension(extension, exemplaire);
+            }
+        }
+        return new CarteTactique(TypeTactique.valueOf(nom), exemplaire);
     }
 
     public static List<Carte> paquetClan() {
@@ -55,6 +64,14 @@ public final class CatalogueCartes {
             for (int exemplaire = 1; exemplaire <= type.getExemplaires(); exemplaire++) {
                 cartes.add(new CarteTactique(type, exemplaire));
             }
+        }
+        return cartes;
+    }
+
+    public static List<CarteExtension> paquetExtension() {
+        List<CarteExtension> cartes = new ArrayList<>();
+        for (TypeExtension type : TypeExtension.values()) {
+            cartes.add(new CarteExtension(type, 1));
         }
         return cartes;
     }

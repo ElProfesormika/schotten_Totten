@@ -1,6 +1,7 @@
 package fr.utt.lo02.schotten.persistence;
 
 import fr.utt.lo02.schotten.domain.Action;
+import fr.utt.lo02.schotten.domain.CatalogueCartes;
 import fr.utt.lo02.schotten.domain.ConfigurationPartie;
 import fr.utt.lo02.schotten.domain.JoueurHumain;
 import fr.utt.lo02.schotten.domain.JoueurVirtuel;
@@ -51,6 +52,18 @@ class SauvegardeTest {
         GestionnaireSauvegarde.getInstance().sauvegarder(partie, fichier);
         Partie chargee = GestionnaireSauvegarde.getInstance().charger(fichier);
         assertEquals(partie.description(), chargee.description());
+    }
+
+    @Test
+    void unePartieAvecExtensionsSeRecharge() throws Exception {
+        ConfigurationPartie configuration = new ConfigurationPartie(false, true, 1, CatalogueCartes.paquetExtension());
+        Partie partie = Partie.nouvelle(configuration,
+                new JoueurHumain("Aline"), new JoueurHumain("Bruno"), new Random(3));
+        Path fichier = dossier.resolve("extensions.json");
+        GestionnaireSauvegarde.getInstance().sauvegarder(partie, fichier);
+        Partie chargee = GestionnaireSauvegarde.getInstance().charger(fichier);
+        assertEquals(partie.description(), chargee.description());
+        assertEquals(3, chargee.getConfiguration().getCartesExtension().size());
     }
 
     @Test
